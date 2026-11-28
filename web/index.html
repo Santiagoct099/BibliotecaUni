@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ee">
+  <meta name="description" content="Biblioteca Raíces, prototipo académico para descubrir y reservar literatura colombiana.">
+  <title>Biblioteca Raíces - Proyecto de software</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V4a2 2 0 0 1 2-2h14v20H6.5A2.5 2.5 0 0 1 4 19.5Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-arrowup" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6 18 18M18 6 6 18"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.7 0L12 5.7l-1.1-1.1a5.5 5.5 0 1 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20v-1.5a6.5 6.5 0 0 1 13 0V20M16 5a3.5 3.5 0 0 1 0 7M17.5 14.5A6 6 0 0 1 22 20"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M5 2h14v20l-3-2-4 2-4-2-3 2V2Z"/><path d="M9 7h6M9 12h6M9 16h3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></symbol>
+    <symbol id="i-log-out" viewBox="0 0 24 24"><path d="M10 4H4v16h6M14 8l4 4-4 4M8 12h10"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16M9 3v8M15 13v8"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10h.01"/></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M3 7 12 2l9 5v10l-9 5-9-5V7Z"/><path d="m3 7 9 5 9-5M12 12v10"/></symbol>
+  </svg>
+  <div class="ribbon"><span class="ribbon-mark">✦</span> Biblioteca Raíces - Catálogo de libros colombianos <span class="ribbon-mark">✦</span><span class="ribbon-side">Prototipo académico · datos de demostración</span></div>
+  <header class="site-header" id="siteHeader">
+    <div class="nav-wrap container">
+      <button class="brand" data-nav="home" aria-label="Biblioteca Raíces, ir al inicio">
+        <span class="brand-symbol"><svg class="ico" aria-hidden="true"><use href="#i-book"/></svg></span>
+        <span class="brand-type">biblioteca <strong>raíces<span class="brand-dot">.</span></strong></span>
+      </button>
+      <nav class="main-nav" id="mainNav" aria-label="Navegación principal">
+        <button class="nav-link is-active" data-nav="home">Inicio</button>
+        <button class="nav-link" data-nav="catalog">Explorar libros</button>
+        <button class="nav-link" data-nav="about">Cómo funciona</button>
+        <button class="nav-link" data-nav="my" id="myNav" hidden>Mis préstamos</button>
+        <button class="nav-link nav-admin" data-nav="admin" id="adminNav" hidden>Administración</button>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-button menu-toggle" data-action="mobile-menu" aria-label="Abrir menú"><svg class="ico"><use href="#i-menu"/></svg></button>
+        <button class="icon-button cart-toggle" data-action="cart" aria-label="Ver carrito de reservas">
+          <svg class="ico"><use href="#i-bag"/></svg><span class="bag-count" id="bagCount" hidden>0</span>
+        </button>
+        <button class="signin-btn" id="userButton" data-action="auth"><svg class="ico"><use href="#i-user"/></svg><span id="userButtonText">Ingresar</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="app" aria-live="polite"><section class="loading-section container"><div class="loading-circle"></div><p>Cargando biblioteca…</p></section></main>
+  <footer class="site-footer">
+    <div class="container footer-layout">
+      <div><div class="footer-brand"><span class="footer-icon">R</span> biblioteca <strong>raíces.</strong></div><p>Un espacio para descubrir historias, reservar lecturas y acercarnos a las voces de Colombia.</p></div>
+      <div class="footer-col"><strong>Explora</strong><button data-nav="catalog">Nuestro catálogo</button><button data-nav="about">Cómo funciona</button><button data-nav="my">Mis préstamos</button></div>
+      <div class="footer-col"><strong>Proyecto académico</strong><span>Proyecto de software · Actividad 4</span><span>Catálogo con libros reales</span><span>Inventario y pagos simulados</span></div>
+    </div>
+    <div class="container footer-bottom"><span>© 2026 Biblioteca Raíces · Prototipo educativo</span><span>Proyecto de clase - Los pagos son simulados.</span></div>
+  </footer>
+  <div id="drawerHost"></div>
+  <div id="modalHost"></div>
+  <div id="toasts" class="toast-stack" aria-live="assertive"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>
