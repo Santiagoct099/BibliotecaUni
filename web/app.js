@@ -6,7 +6,7 @@ const estado = {
   usuario: null, tokenSeguridad: '', tarifa: 3000, libros: [], categorias: [], carrito: [],
   pantalla: 'home', pestanaAdmin: 'overview', datosAdmin: {},
   busqueda: '', categoria: 'Todos', orden: 'destacados',
-  carritoAbierto: false, ventana: null, libroPendiente: null, misPrestamos: [],
+  carritoAbierto: false, ventana: null, libroPendiente: null,misPrestamos: [],filtroPrestamos: 'todos',
   menuMovil: false, resultadoRespaldo: null,
 };
 const buscarElemento = (selector, raiz=document) => raiz.querySelector(selector);
@@ -137,13 +137,67 @@ function mostrarComoFunciona(){return `<section class="page-hero"><div class="co
  </div><div class="notice warn" style="margin-top:28px">${icono('info')} Las reglas de préstamo y las tarifas son supuestos para la actividad académica. Esta biblioteca es un caso simulado y no representa una institución ni ofrece pagos reales.</div>
  <div class="quote-banner"><div><h2>¿Listo para elegir tu próxima lectura?</h2><p>Tenemos historias para todos los gustos, desde clásicos hasta narrativa contemporánea.</p></div><button class="btn" data-nav="catalog">Ver catálogo ${icono('arrow','small')}</button></div>
  </div></section>`;}
-function mostrarMisPrestamos(){
- return `<section class="page-hero compact"><div class="container"><div class="eyebrow">Tu rincón de lectura</div><h1>Mis <em>préstamos.</em></h1><p>Consulta tus reservas, fechas y movimientos recientes.</p></div></section>
- <section class="page-panel"><div class="container"><div id="myReservations">${contenidoMisPrestamos()}</div></div></section>`;
+
+function mostrarMisPrestamos() {
+  const opciones = [
+    ['todos', 'Todos los estados'],
+    ['reservada', 'Reservadas'],
+    ['prestada', 'En préstamo'],
+    ['vencida', 'Vencidas'],
+    ['devuelta', 'Devueltas'],
+    ['cancelada', 'Canceladas'],
+    ['expirada', 'Expiradas']
+  ];
+
+  return `
+    <section class="page-hero compact">
+      <div class="container">
+        <div class="eyebrow">Tu rincón de lectura</div>
+        <h1>Mis <em>préstamos.</em></h1>
+        <p>Consulta tus reservas, fechas y movimientos recientes.</p>
+      </div>
+    </section>
+
+    <section class="page-panel">
+      <div class="container">
+
+        <div style="margin-bottom:24px;">
+          <label for="loanStatusFilter">
+            Filtrar por estado:
+          </label>
+
+          <select id="loanStatusFilter" class="select-field">
+            ${opciones.map(([valor, nombre]) => `
+              <option value="${valor}"
+                ${estado.filtroPrestamos === valor ? 'selected' : ''}>
+                ${nombre}
+              </option>
+            `).join('')}
+          </select>
+        </div>
+
+        <div id="myReservations">
+          ${contenidoMisPrestamos()}
+        </div>
+
+      </div>
+    </section>`;
 }
+
 function contenidoMisPrestamos(){
+const prestamosFiltrados = estado.misPrestamos.filter(registro =>
+  estado.filtroPrestamos === 'todos' ||
+  registro.display_status === estado.filtroPrestamos
+);
+
+if (estado.misPrestamos.length && !prestamosFiltrados.length) {
+  return mensajeVacio(
+    'No se encontraron préstamos',
+    'No tienes registros con el estado seleccionado.'
+  );
+}
  if(!estado.misPrestamos.length)return mensajeVacio('Aún no tienes reservas','Cuando apartes un libro, su seguimiento aparecerá aquí.','Explorar libros');
- return `<div class="reservation-grid">${estado.misPrestamos.map(registro=>`<article class="reservation-card">
+ return `<div class="reservation-grid">${prestamosFiltrados.map(registro=>`<article class="reservation-card">
   <div class="myhead"><span class="status ${escaparTexto(registro.display_status)}">${nombresEstado[registro.display_status]||escaparTexto(registro.display_status)}</span><small style="color:#93a197;font-size:10px">${escaparTexto(registro.reference)}</small></div>
   <div class="reservation-head"><div class="mini-cover cover-${escaparTexto(registro.theme)}">${escaparTexto(registro.title)}</div><div><h3>${escaparTexto(registro.title)}</h3><p>${escaparTexto(registro.author)}</p></div></div>
   <div class="reservation-meta"><div><small>Reservado el</small><strong>${formatoFecha(registro.reserved_at)}</strong></div><div><small>${registro.status==='reservada'?'Recoger antes de':'Devolver antes de'}</small><strong>${formatoFecha(registro.status==='reservada'?registro.pickup_deadline:registro.due_at)}</strong></div></div>
@@ -151,6 +205,7 @@ function contenidoMisPrestamos(){
   ${registro.status==='reservada'?`<button class="btn btn-sm btn-outline" style="margin-top:19px" data-action="cancel-reservation" data-reservation-id="${registro.id}">Cancelar reserva</button>`:''}
  </article>`).join('')}</div>`;
 }
+
 async function actualizarMisPrestamos(){
  if(!estado.usuario)return;
  try{const datos=await pedirAlServidor('/api/my/reservations');estado.misPrestamos=datos.reservations;if(estado.pantalla==='my')buscarElemento('#myReservations').innerHTML=contenidoMisPrestamos();}
@@ -483,6 +538,17 @@ document.addEventListener('input',(evento)=>{
 });
 document.addEventListener('change',(evento)=>{
  if(evento.target.id==='catalogSort'){estado.orden=evento.target.value;actualizarLibros();}
+});
+document.addEventListener('change', (evento) => {
+  if (evento.target.id === 'loanStatusFilter') {
+    estado.filtroPrestamos = evento.target.value;
+
+    const contenedor = document.getElementById('myReservations');
+
+    if (contenedor) {
+      contenedor.innerHTML = contenidoMisPrestamos();
+    }
+  }
 });
 document.addEventListener('keydown',(evento)=>{if(evento.key==='Escape'){if(estado.ventana)cerrarVentana();else if(estado.carritoAbierto)cerrarCarrito();}});
 window.addEventListener('popstate',()=>{
