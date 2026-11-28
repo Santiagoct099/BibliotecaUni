@@ -181,10 +181,84 @@ function mostrarResumenAdmin(datos){const resumen=datos.summary, recientes=datos
  ${recientes.length?`<div class="table-scroll"><table class="data-table"><thead><tr><th>Libro</th><th>Lector</th><th>Estado</th><th>Fecha</th></tr></thead><tbody>${recientes.map(registro=>`<tr><td><strong>${escaparTexto(registro.title)}</strong><small>${escaparTexto(registro.author)}</small></td><td>${escaparTexto(registro.user_name)}</td><td><span class="status ${escaparTexto(registro.display_status)}">${nombresEstado[registro.display_status]||escaparTexto(registro.display_status)}</span></td><td>${formatoFecha(registro.reserved_at)}</td></tr>`).join('')}</tbody></table></div>`:mensajeVacio('Aún no hay actividad','Cuando los lectores reserven libros, verás sus movimientos aquí.')}
  </div><div class="notice">${icono('info')} Ingresos simulados registrados hasta ahora: <strong>${formatoPesos(resumen.income)}</strong>. Los cobros de este prototipo no representan dinero real.</div>`;
 }
-function mostrarLibrosAdmin(datos){return `<div class="admin-card"><div class="admin-card-head"><div><h2>Catálogo e inventario</h2><p>${datos.books.length} títulos registrados · control de ejemplares</p></div><button class="btn btn-primary btn-sm" data-action="book-create">+ Nuevo libro</button></div>
- <div class="table-scroll"><table class="data-table"><thead><tr><th>Libro / Autor</th><th>Categoría</th><th>Existencias</th><th>Disponibles</th><th>Acciones</th></tr></thead><tbody>
- ${datos.books.map(libro=>`<tr><td><strong>${escaparTexto(libro.title)}</strong><small>${escaparTexto(libro.author)}</small></td><td>${escaparTexto(libro.category)}</td><td>${libro.total_copies}</td><td><span class="status ${libro.available_copies>0?'':'vencida'}">${libro.available_copies}</span></td><td><div class="table-actions"><button data-action="book-edit" data-book-id="${libro.id}">Editar</button></div></td></tr>`).join('')}</tbody></table></div></div>`;}
-function mostrarPrestamosAdmin(datos){return `<div class="admin-card"><div class="admin-card-head"><div><h2>Movimientos</h2><p>${datos.reservations.length} registros · entrega, devolución y cancelación</p></div><span class="status">Gestión de préstamos</span></div>
+function mostrarLibrosAdmin(datos) {
+  return `
+    <div class="admin-card">
+      <div class="admin-card-head">
+        <div>
+          <h2>Catálogo e inventario</h2>
+          <p>${datos.books.length} títulos registrados · control de ejemplares</p>
+        </div>
+        <button class="btn btn-primary btn-sm" data-action="book-create">
+          + Nuevo libro
+        </button>
+      </div>
+
+      <div style="padding: 16px;">
+        <label class="search-field">
+          ${icono('search')}
+          <input
+            type="search"
+            id="adminBookSearch"
+            placeholder="Buscar por título o autor..."
+            aria-label="Buscar libros del inventario"
+          >
+        </label>
+
+        <p id="adminBookCount" style="margin-top:10px;">
+          Mostrando ${datos.books.length} libros
+        </p>
+      </div>
+
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Libro / Autor</th>
+              <th>Categoría</th>
+              <th>Existencias</th>
+              <th>Disponibles</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="adminBookRows">
+            ${datos.books.map(libro => `
+              <tr data-search="${escaparTexto(
+                quitarTildes(libro.title + ' ' + libro.author)
+              )}">
+                <td>
+                  <strong>${escaparTexto(libro.title)}</strong>
+                  <small>${escaparTexto(libro.author)}</small>
+                </td>
+                <td>${escaparTexto(libro.category)}</td>
+                <td>${libro.total_copies}</td>
+                <td>
+                  <span class="status ${libro.available_copies > 0 ? '' : 'vencida'}">
+                    ${libro.available_copies}
+                  </span>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <button data-action="book-edit" data-book-id="${libro.id}">
+                      Editar
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `).join('')}
+
+            <tr id="adminNoResults" hidden>
+              <td colspan="5" style="text-align:center;">
+                No se encontraron libros.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+ function mostrarPrestamosAdmin(datos){return `<div class="admin-card"><div class="admin-card-head"><div><h2>Movimientos</h2><p>${datos.reservations.length} registros · entrega, devolución y cancelación</p></div><span class="status">Gestión de préstamos</span></div>
  ${datos.reservations.length?`<div class="table-scroll"><table class="data-table"><thead><tr><th>Libro</th><th>Lector</th><th>Estado</th><th>Vence</th><th>Acciones</th></tr></thead><tbody>${datos.reservations.map(registro=>`<tr>
   <td><strong>${escaparTexto(registro.title)}</strong><small>${escaparTexto(registro.reference)}</small></td><td>${escaparTexto(registro.user_name)}<small>${escaparTexto(registro.user_email)}</small></td><td><span class="status ${escaparTexto(registro.display_status)}">${nombresEstado[registro.display_status]||escaparTexto(registro.display_status)}</span></td><td>${formatoFecha(registro.status==='reservada'?registro.pickup_deadline:registro.due_at)}</td><td><div class="table-actions">
   ${registro.status==='reservada'?`<button data-action="loan-act" data-id="${registro.id}" data-loan-action="entregar">Entregar</button><button class="danger" data-action="loan-act" data-id="${registro.id}" data-loan-action="cancelar">Cancelar</button>`:''}
@@ -381,6 +455,28 @@ document.addEventListener('submit',async (evento)=>{
  if(evento.target.id==='authForm'){evento.preventDefault();await enviarRegistro(evento);}
  else if(evento.target.id==='checkoutForm'){evento.preventDefault();await enviarPagoPrueba(evento);}
  else if(evento.target.id==='bookForm'){evento.preventDefault();await guardarLibro(evento);}
+});
+document.addEventListener('input', (evento) => {
+  if (evento.target.id !== 'adminBookSearch') return;
+
+  const texto = quitarTildes(evento.target.value.trim());
+  const filas = document.querySelectorAll(
+    '#adminBookRows tr[data-search]'
+  );
+
+  let encontrados = 0;
+
+  filas.forEach(fila => {
+    const coincide = fila.dataset.search.includes(texto);
+    fila.hidden = !coincide;
+    if (coincide) encontrados++;
+  });
+
+  document.getElementById('adminBookCount').textContent =
+    `Mostrando ${encontrados} de ${filas.length} libros`;
+
+  document.getElementById('adminNoResults').hidden =
+    encontrados !== 0;
 });
 document.addEventListener('input',(evento)=>{
  if(evento.target.id==='catalogSearch'){estado.busqueda=evento.target.value;actualizarLibros();}
