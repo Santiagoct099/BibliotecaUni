@@ -5,7 +5,7 @@
 const estado = {
   usuario: null, tokenSeguridad: '', tarifa: 3000, libros: [], categorias: [], carrito: [],
   pantalla: 'home', pestanaAdmin: 'overview', datosAdmin: {},
-  busqueda: '', categoria: 'Todos', orden: 'destacados',
+  busqueda: '', categoria: 'Todos', orden: 'destacados',soloDisponibles: false,
   carritoAbierto: false, ventana: null, libroPendiente: null,misPrestamos: [],filtroPrestamos: 'todos',
   menuMovil: false, resultadoRespaldo: null,
 };
@@ -62,6 +62,9 @@ function irA(pantalla){
 function quitarTildes(texto){return String(texto||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
 function filtrarLibros(librosOrigen=estado.libros){
   let lista=[...librosOrigen];
+  if (estado.soloDisponibles) {
+    lista = lista.filter(libro => libro.available_copies > 0);
+  }
   if(estado.categoria!=='Todos')lista=lista.filter(libro=>libro.category===estado.categoria);
   if(estado.busqueda.trim()){const busquedaTexto=quitarTildes(estado.busqueda.trim());lista=lista.filter(libro=>quitarTildes(`${libro.title} ${libro.author} ${libro.category}`).includes(busquedaTexto));}
   if(estado.orden==='titulo')lista.sort((primero,libro)=>primero.title.localeCompare(libro.title,'es'));
@@ -120,7 +123,20 @@ function botonesCategorias(){return `<div class="filter-row">${['Todos',...estad
 function mostrarCatalogo(){
  return `<section class="catalog-hero"><div class="container"><div class="eyebrow">Descubre nuestras estanterías</div><h1>Encuentra tu próxima <em>lectura.</em></h1><p>Autores colombianos, historias para viajar sin salir de casa.</p></div></section>
  <section class="section compact"><div class="container"><div class="catalog-controls"><label class="search-field">${icono('search')}<input id="catalogSearch" type="search" autocomplete="off" placeholder="Busca por libro, autor o categoría…" aria-label="Buscar en el catálogo" value="${escaparTexto(estado.busqueda)}"></label>
-   <select class="select-field" id="catalogSort" aria-label="Ordenar libros"><option value="destacados" ${estado.orden==='destacados'?'selected':''}>Destacados</option><option value="titulo" ${estado.orden==='titulo'?'selected':''}>Título A–Z</option><option value="autor" ${estado.orden==='autor'?'selected':''}>Autor A–Z</option><option value="recientes" ${estado.orden==='recientes'?'selected':''}>Más recientes</option><option value="disponibles" ${estado.orden==='disponibles'?'selected':''}>Disponibles primero</option></select></div>
+<select class="select-field" id="catalogSort" aria-label="Ordenar libros">
+  <option value="destacados" ${estado.orden==='destacados'?'selected':''}>Destacados</option>
+  <option value="titulo" ${estado.orden==='titulo'?'selected':''}>Título A–Z</option>
+  <option value="autor" ${estado.orden==='autor'?'selected':''}>Autor A–Z</option>
+  <option value="recientes" ${estado.orden==='recientes'?'selected':''}>Más recientes</option>
+  <option value="disponibles" ${estado.orden==='disponibles'?'selected':''}>Disponibles primero</option>
+</select>
+</div>
+
+<label style="display:flex;align-items:center;gap:8px;margin:16px 0;">
+  <input type="checkbox" id="onlyAvailable"
+    ${estado.soloDisponibles ? 'checked' : ''}>
+  Solo libros disponibles
+</label>
   <div id="catalogChips">${botonesCategorias()}</div><div class="catalog-stat" id="catalogCount"></div><div class="books-grid" id="catalogGrid"></div>
   <div class="notice" style="margin-top:55px">${icono('info')} Los títulos y autores son obras reales de Colombia. Los ejemplares, su disponibilidad y los cargos mostrados son datos ficticios usados exclusivamente en este prototipo académico.</div>
   </div></section>`;
@@ -543,8 +559,18 @@ document.addEventListener('input', (evento) => {
 document.addEventListener('input',(evento)=>{
  if(evento.target.id==='catalogSearch'){estado.busqueda=evento.target.value;actualizarLibros();}
 });
-document.addEventListener('change',(evento)=>{
- if(evento.target.id==='catalogSort'){estado.orden=evento.target.value;actualizarLibros();}
+document.addEventListener('change', (evento) => {
+
+  if (evento.target.id === 'catalogSort') {
+    estado.orden = evento.target.value;
+    actualizarLibros();
+  }
+
+  if (evento.target.id === 'onlyAvailable') {
+    estado.soloDisponibles = evento.target.checked;
+    actualizarLibros();
+  }
+
 });
 document.addEventListener('change', (evento) => {
   if (evento.target.id === 'loanStatusFilter') {
