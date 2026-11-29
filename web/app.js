@@ -137,9 +137,40 @@ function mostrarCatalogo(){
     ${estado.soloDisponibles ? 'checked' : ''}>
   Solo libros disponibles
 </label>
+
+<button type="button"
+  id="resetCatalogFilters"
+  class="btn btn-outline btn-sm"
+  style="margin-bottom:16px;">
+  Limpiar filtros
+</button>
   <div id="catalogChips">${botonesCategorias()}</div><div class="catalog-stat" id="catalogCount"></div><div class="books-grid" id="catalogGrid"></div>
   <div class="notice" style="margin-top:55px">${icono('info')} Los títulos y autores son obras reales de Colombia. Los ejemplares, su disponibilidad y los cargos mostrados son datos ficticios usados exclusivamente en este prototipo académico.</div>
   </div></section>`;
+}
+function restablecerFiltrosCatalogo() {
+  estado.busqueda = '';
+  estado.categoria = 'Todos';
+  estado.orden = 'destacados';
+  estado.soloDisponibles = false;
+
+  const buscador = document.getElementById('catalogSearch');
+  const orden = document.getElementById('catalogSort');
+  const disponibles = document.getElementById('onlyAvailable');
+
+  if (buscador) {
+    buscador.value = '';
+  }
+
+  if (orden) {
+    orden.value = 'destacados';
+  }
+
+  if (disponibles) {
+    disponibles.checked = false;
+  }
+
+  actualizarLibros();
 }
 // Actualizamos las tarjetas cuando cambian la búsqueda o la categoría.
 function actualizarLibros(){
@@ -581,6 +612,11 @@ document.addEventListener('change', (evento) => {
     if (contenedor) {
       contenedor.innerHTML = contenidoMisPrestamos();
     }
+  }
+});
+document.addEventListener('click', (evento) => {
+  if (evento.target.closest('#resetCatalogFilters')) {
+    restablecerFiltrosCatalogo();
   }
 });
 document.addEventListener('keydown',(evento)=>{if(evento.key==='Escape'){if(estado.ventana)cerrarVentana();else if(estado.carritoAbierto)cerrarCarrito();}});
