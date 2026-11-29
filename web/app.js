@@ -114,9 +114,39 @@ function mostrarCatalogo(){
  return `<section class="catalog-hero"><div class="container"><div class="eyebrow">Descubre nuestras estanterías</div><h1>Encuentra tu próxima <em>lectura.</em></h1><p>Autores colombianos, historias para viajar sin salir de casa.</p></div></section>
  <section class="section compact"><div class="container"><div class="catalog-controls"><label class="search-field">${icono('search')}<input id="catalogSearch" type="search" autocomplete="off" placeholder="Busca por libro, autor o categoría…" aria-label="Buscar en el catálogo" value="${escaparTexto(estado.busqueda)}"></label>
    <select class="select-field" id="catalogSort" aria-label="Ordenar libros"><option value="destacados" ${estado.orden==='destacados'?'selected':''}>Destacados</option><option value="titulo" ${estado.orden==='titulo'?'selected':''}>Título A–Z</option><option value="recientes" ${estado.orden==='recientes'?'selected':''}>Más recientes</option><option value="disponibles" ${estado.orden==='disponibles'?'selected':''}>Disponibles primero</option></select></div>
+  <button type="button"
+    id="resetCatalogFilters"
+    class="btn btn-outline btn-sm"
+    style="margin-bottom:16px;">
+    Limpiar filtros
+  </button>
   <div id="catalogChips">${botonesCategorias()}</div><div class="catalog-stat" id="catalogCount"></div><div class="books-grid" id="catalogGrid"></div>
   <div class="notice" style="margin-top:55px">${icono('info')} Los títulos y autores son obras reales de Colombia. Los ejemplares, su disponibilidad y los cargos mostrados son datos ficticios usados exclusivamente en este prototipo académico.</div>
   </div></section>`;
+}
+function restablecerFiltrosCatalogo() {
+  estado.busqueda = '';
+  estado.categoria = 'Todos';
+  estado.orden = 'destacados';
+  estado.soloDisponibles = false;
+
+  const buscador = document.getElementById('catalogSearch');
+  const orden = document.getElementById('catalogSort');
+  const disponibles = document.getElementById('onlyAvailable');
+
+  if (buscador) {
+    buscador.value = '';
+  }
+
+  if (orden) {
+    orden.value = 'destacados';
+  }
+
+  if (disponibles) {
+    disponibles.checked = false;
+  }
+
+  actualizarLibros();
 }
 // Actualizamos las tarjetas cuando cambian la búsqueda o la categoría.
 function actualizarLibros(){
@@ -548,6 +578,11 @@ document.addEventListener('change', (evento) => {
     if (contenedor) {
       contenedor.innerHTML = contenidoMisPrestamos();
     }
+  }
+});
+document.addEventListener('click', (evento) => {
+  if (evento.target.closest('#resetCatalogFilters')) {
+    restablecerFiltrosCatalogo();
   }
 });
 document.addEventListener('keydown',(evento)=>{if(evento.key==='Escape'){if(estado.ventana)cerrarVentana();else if(estado.carritoAbierto)cerrarCarrito();}});
